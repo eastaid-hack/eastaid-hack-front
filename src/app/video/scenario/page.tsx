@@ -418,6 +418,7 @@ export default function ScenarioPage() {
           <p className="mt-2 text-sm leading-relaxed text-zinc-300">
             먼저 등장인물에 맞는 인물 이미지를 지정해 주세요.
             이후 원하는 씬을 선택해 장면별 컷 구성을 완성해 보세요.
+            하루에 생성할 수 있는 영상 수는 제한되어 있다는 점을 주의해주세요.
           </p>
         </div>
 
