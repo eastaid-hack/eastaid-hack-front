@@ -74,7 +74,7 @@ export function RadarChart({
         />
       )}
       {angles.map((angle, i) => {
-        const pos = toPoint(angle, 5.5);
+        const pos = toPoint(angle, 5.9);
         return (
           <text
             key={i}
