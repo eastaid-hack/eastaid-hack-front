@@ -109,6 +109,27 @@ export async function getMe(): Promise<MeResponse> {
   return res.json();
 }
 
+export type BadgeItem = {
+  id: number;
+  name: string;
+  min_points: number;
+  max_points: number;
+  image_url: string;
+};
+
+export type BadgesResponse = {
+  badges: BadgeItem[];
+};
+
+export async function getBadges(): Promise<BadgesResponse> {
+  const res = await apiFetch("/auth/badges");
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ message: res.statusText }));
+    throw new Error((err as { message?: string }).message ?? "뱃지 목록을 불러오지 못했습니다.");
+  }
+  return res.json();
+}
+
 export type RankingEntry = {
   rank: number;
   user_id: number;

@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { getMe, getAccessToken, getImageUrl } from "@/lib/api";
-import type { MeResponse } from "@/lib/api";
+import { getMe, getBadges, getAccessToken, getImageUrl } from "@/lib/api";
+import type { MeResponse, BadgeItem } from "@/lib/api";
 import { RadarChart } from "@/components/RadarChart";
 
 function Container({ children }: { children: React.ReactNode }) {
@@ -14,6 +14,7 @@ function Container({ children }: { children: React.ReactNode }) {
 export default function ProfilePage() {
   const router = useRouter();
   const [me, setMe] = useState<MeResponse | null>(null);
+  const [badges, setBadges] = useState<BadgeItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -23,8 +24,11 @@ export default function ProfilePage() {
       return;
     }
 
-    getMe()
-      .then(setMe)
+    Promise.all([getMe(), getBadges()])
+      .then(([meData, badgesData]) => {
+        setMe(meData);
+        setBadges(badgesData.badges ?? []);
+      })
       .catch((err) => setError(err instanceof Error ? err.message : "프로필을 불러오지 못했습니다."))
       .finally(() => setIsLoading(false));
   }, [router]);
@@ -114,6 +118,45 @@ export default function ProfilePage() {
                     </div>
                   </div>
                 </div>
+
+                {badges.length > 0 && (
+                  <div className="rounded-2xl border border-white/12 bg-black/25 p-6 backdrop-blur">
+                    <h3 className="mb-4 text-sm font-medium text-zinc-300">
+                      뱃지 목록
+                    </h3>
+                    <div className="flex flex-wrap gap-4">
+                      {badges.map((badge) => {
+                        const isCurrent =
+                          me.badge?.name === badge.name ||
+                          (me.total_points >= badge.min_points &&
+                            me.total_points <= badge.max_points);
+                        return (
+                          <div
+                            key={badge.id}
+                            className={`flex flex-col items-center gap-2 rounded-xl border p-4 transition ${
+                              isCurrent
+                                ? "border-cyan-500/50 bg-cyan-500/10"
+                                : "border-white/10 bg-black/20"
+                            }`}
+                          >
+                            <img
+                              src={getImageUrl(badge.image_url)}
+                              alt={badge.name}
+                              className="h-14 w-14 rounded-lg object-contain"
+                            />
+                            <span className="text-sm font-medium text-white">
+                              {badge.name}
+                            </span>
+                            <span className="text-xs text-zinc-400">
+                              {badge.min_points.toLocaleString()} ~{" "}
+                              {badge.max_points.toLocaleString()}점
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
 
                 {me.creator_evaluation_averages && (
                   <div className="rounded-2xl border border-white/12 bg-black/25 p-6 backdrop-blur">
