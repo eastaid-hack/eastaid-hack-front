@@ -36,3 +36,37 @@ body {
     opacity: 1;
   }
 }
+
+@keyframes rank-flash-up {
+  0% {
+    transform: translateY(6px);
+    background-color: rgba(34, 211, 238, 0.22);
+  }
+  100% {
+    transform: translateY(0px);
+    background-color: rgba(34, 211, 238, 0);
+  }
+}
+
+@keyframes rank-flash-down {
+  0% {
+    transform: translateY(-6px);
+    background-color: rgba(244, 63, 94, 0.14);
+  }
+  100% {
+    transform: translateY(0px);
+    background-color: rgba(244, 63, 94, 0);
+  }
+}
+
+@keyframes confetti-fall {
+  0% {
+    transform: translate3d(var(--confetti-x, 0px), 0px, 0) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(var(--confetti-x, 0px), var(--confetti-y, 220px), 0)
+      rotate(720deg);
+    opacity: 0;
+  }
+}
